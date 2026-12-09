@@ -243,76 +243,111 @@ def complex_key(r) -> str:
 
 
 # ---------------------------------------------------------------- 좌표
+GEO_VERSION = 2   # 좌표 판정 규칙이 바뀌면 올려서 캐시를 다시 계산
+# Nominatim 결과 중 단지 위치가 아니라 '지역 중심점'인 유형
+APPROX_TYPES = {"suburb", "quarter", "neighbourhood", "city_district", "borough", "city", "town",
+                "village", "hamlet", "county", "state", "province", "postcode", "road", "country", "region"}
+
+
 def geocode_kakao(query: str, key: str):
+    """카카오 주소 검색 → (lat, lng, precise)."""
     r = session.get("https://dapi.kakao.com/v2/local/search/address.json",
                     params={"query": query}, headers={"Authorization": f"KakaoAK {key}"}, timeout=15)
     if r.ok and r.json().get("documents"):
         d = r.json()["documents"][0]
-        return float(d["y"]), float(d["x"])
+        precise = d.get("address_type") in ("REGION_ADDR", "ROAD_ADDR")  # 지번·도로명 주소 단위만 정확
+        return float(d["y"]), float(d["x"]), precise
+    return None
+
+
+def geocode_kakao_keyword(query: str, key: str):
+    r = session.get("https://dapi.kakao.com/v2/local/search/keyword.json",
+                    params={"query": query}, headers={"Authorization": f"KakaoAK {key}"},
+                    timeout=15)
+    if r.ok and r.json().get("documents"):
+        d = r.json()["documents"][0]
+        return float(d["y"]), float(d["x"]), True
     return None
 
 
 def geocode_nominatim(query: str):
+    """Nominatim 검색 → (lat, lng, precise). 동·도로 중심점은 precise=False."""
     time.sleep(1.1)  # Nominatim 이용 정책: 초당 1회 이하
     r = session.get("https://nominatim.openstreetmap.org/search",
-                    params={"q": query, "format": "json", "limit": 1, "countrycodes": "kr"}, timeout=20)
+                    params={"q": query, "format": "jsonv2", "limit": 1, "countrycodes": "kr"}, timeout=20)
     if r.ok and r.json():
         d = r.json()[0]
-        return float(d["lat"]), float(d["lon"])
+        kind = d.get("addresstype") or d.get("type") or ""
+        return float(d["lat"]), float(d["lon"]), kind not in APPROX_TYPES
     return None
 
 
+def spread(ck: str, lat: float, lng: float):
+    """같은 동 중심점에 몰린 단지를 반경 150~450m 고리에 고정 배치(겹침 방지용, 실제 위치 아님)."""
+    import math
+    rnd = random.Random(ck)
+    ang, dist = rnd.uniform(0, 2 * math.pi), rnd.uniform(150, 450)
+    return lat + dist * math.cos(ang) / 111000, lng + dist * math.sin(ang) / (111000 * math.cos(math.radians(lat)))
+
+
 def resolve_coords(complexes: dict):
-    """단지 좌표를 찾아 data/geocache.json 에 캐시. 실패하면 법정동 중심 좌표로 대체."""
+    """단지 좌표를 찾아 data/geocache.json 에 캐시.
+    정확한 위치를 못 찾으면 법정동 중심 근처에 흩어 놓고 level='dong'으로 표시한다."""
     cache = load_json("geocache.json", {})
     if FIXTURE_DIR:
-        # 테스트 모드: 네트워크 없이 구별 대략 위치에 흩뿌린다
         centers = {"해운대구": (35.163, 129.163), "수영구": (35.145, 129.113), "동래구": (35.205, 129.083),
                    "연제구": (35.176, 129.080), "부산진구": (35.163, 129.053)}
         for ck, info in complexes.items():
             if ck not in cache:
                 rnd = random.Random(ck)
                 la, lo = centers.get(info["gu"], (35.18, 129.07))
-                cache[ck] = {"lat": la + rnd.uniform(-0.02, 0.02), "lng": lo + rnd.uniform(-0.02, 0.02), "level": "test"}
+                cache[ck] = {"lat": la + rnd.uniform(-0.02, 0.02), "lng": lo + rnd.uniform(-0.02, 0.02),
+                             "level": "test", "v": GEO_VERSION}
         save_json("geocache.json", cache)
         return cache
 
     kakao = os.environ.get("KAKAO_REST_KEY", "").strip()
-    new = 0
+    src = "kakao" if kakao else "osm"
+    looked = exact = 0
     for ck, info in complexes.items():
-        if ck in cache and cache[ck].get("level") in ("exact", "dong"):
-            if cache[ck]["level"] == "exact" or not kakao:
-                continue
-        if new >= GEOCODE_MAX_NEW:
+        c = cache.get(ck)
+        if c and c.get("v") == GEO_VERSION and (c["level"] == "exact" or c.get("src") == src):
+            continue  # 이미 정확하거나, 같은 방법으로 이미 시도함
+        if looked >= GEOCODE_MAX_NEW:
             break
+        looked += 1
         gu, dong, apt, jibun, road = info["gu"], info["dong"], info["apt"], info["jibun"], info["road"]
-        queries = []
-        if road:
-            queries.append(f"부산광역시 {gu} {road}")
-        queries.append(f"부산광역시 {gu} {dong} {jibun}")
-        hit = None
         try:
-            for q in queries:
-                hit = geocode_kakao(q, kakao) if kakao else geocode_nominatim(q)
-                if hit:
+            hit = None
+            if kakao:
+                tries = [lambda: geocode_kakao(f"부산광역시 {gu} {dong} {jibun}", kakao),
+                         lambda: geocode_kakao(f"부산광역시 {gu} {road}", kakao) if road else None,
+                         lambda: geocode_kakao_keyword(f"부산 {gu} {apt}", kakao)]
+            else:
+                tries = [lambda: geocode_nominatim(f"부산광역시 {gu} {road}") if road else None,
+                         lambda: geocode_nominatim(f"{apt}, {dong}, {gu}, 부산광역시"),
+                         lambda: geocode_nominatim(f"부산광역시 {gu} {dong} {jibun}")]
+            for t in tries:
+                h = t()
+                if h and h[2]:
+                    hit = h
                     break
             if hit:
-                cache[ck] = {"lat": hit[0], "lng": hit[1], "level": "exact"}
-            else:
-                dkey = f"__dong__|{gu}|{dong}"
-                if dkey not in cache:
-                    dhit = geocode_kakao(f"부산광역시 {gu} {dong}", kakao) if kakao else geocode_nominatim(f"{dong}, {gu}, 부산광역시")
-                    if dhit:
-                        cache[dkey] = {"lat": dhit[0], "lng": dhit[1], "level": "dong-center"}
-                if dkey in cache:
-                    rnd = random.Random(ck)  # 같은 동 단지가 한 점에 겹치지 않게 살짝 흩뿌림(고정값)
-                    cache[ck] = {"lat": cache[dkey]["lat"] + rnd.uniform(-0.003, 0.003),
-                                 "lng": cache[dkey]["lng"] + rnd.uniform(-0.003, 0.003), "level": "dong"}
+                cache[ck] = {"lat": hit[0], "lng": hit[1], "level": "exact", "src": src, "v": GEO_VERSION}
+                exact += 1
+                continue
+            dkey = f"__dong__|{gu}|{dong}"
+            if dkey not in cache:
+                dh = geocode_kakao(f"부산광역시 {gu} {dong}", kakao) if kakao else geocode_nominatim(f"{dong}, {gu}, 부산광역시")
+                if dh:
+                    cache[dkey] = {"lat": dh[0], "lng": dh[1], "level": "dong-center"}
+            if dkey in cache:
+                la, lo = spread(ck, cache[dkey]["lat"], cache[dkey]["lng"])
+                cache[ck] = {"lat": la, "lng": lo, "level": "dong", "src": src, "v": GEO_VERSION}
         except requests.RequestException as e:
             print(f"[경고] 좌표 조회 실패 {apt}: {e}")
-        new += 1
     save_json("geocache.json", cache)
-    print(f"[정보] 좌표 조회 {new}건 (카카오 {'사용' if kakao else '미사용 → OpenStreetMap'})")
+    print(f"[정보] 좌표 조회 {looked}건 중 정확 {exact}건 ({'카카오' if kakao else 'OpenStreetMap'})")
     return cache
 
 
