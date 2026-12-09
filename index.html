@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>부산 아파트 실거래 괴리율 · 변동 추적</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f6f4; --surface: #ffffff; --line: #e4e4e0; --text: #191919; --text2: #666666;
+    --ink: #191919; --accent: #257de0;
+    --d-2: #1757ac; --d-1: #6aabf1; --d0: #a3a3a3; --d1: #f08a8a; --d2: #c93132;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111; --surface: #191919; --line: #2c2c2c; --text: #efefef; --text2: #9c9c9c;
+      --ink: #efefef; --accent: #338ced;
+      --d-2: #338ced; --d-1: #84b9f3; --d0: #7a7a7a; --d1: #f29a9a; --d2: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 14px; }
+  header { padding: 14px 20px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+  h1 { font-size: 18px; margin: 0; letter-spacing: -0.3px; }
+  .muted { color: var(--text2); font-size: 12px; }
+  .warn { background: #fff4d6; color: #6b4b00; border: 1px solid #f2d27a; padding: 8px 12px; border-radius: 8px; margin: 0 20px 10px; font-size: 13px; }
+  @media (prefers-color-scheme: dark) { .warn { background: #3a2f12; color: #f6dc9a; border-color: #6b5520; } }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 20px;
+             background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--text); padding: 7px 12px; font: inherit; cursor: pointer; }
+  .seg button.on { background: var(--ink); color: var(--surface); font-weight: 600; }
+  .ctl { display: flex; align-items: center; gap: 8px; }
+  .ctl input[type=range] { width: 150px; accent-color: var(--accent); }
+  .ctl b { min-width: 64px; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip.on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+  .budget { font-weight: 600; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; padding: 14px 20px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; }
+  #map { height: 560px; border-radius: 12px; border: 1px solid var(--line); }
+  @media (max-width: 960px) { #map { height: 420px; } }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--text2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin-bottom: 10px; }
+  .kv span:nth-child(odd) { color: var(--text2); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--text2); margin-left: 4px; }
+  .tag.new { border-color: var(--accent); color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text2); font-weight: 500; cursor: pointer; user-select: none; }
+  tbody tr:hover { background: rgba(127,127,127,0.08); }
+  tr.clickable { cursor: pointer; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .below { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 20px 20px; }
+  @media (max-width: 960px) { .below { grid-template-columns: 1fr; } }
+  .scroll { max-height: 420px; overflow: auto; }
+  footer { padding: 0 20px 30px; font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .empty { padding: 40px 20px; text-align: center; color: var(--text2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>부산 아파트 실거래 괴리율 · 변동 추적</h1>
+  <span class="muted" id="stamp">불러오는 중…</span>
+</header>
+<div id="banner"></div>
+
+<div class="filters">
+  <div class="seg" role="group" aria-label="예산 모드">
+    <button id="mLive" class="on">실거주 (현금+대출)</button>
+    <button id="mGap">갭투자 (매매−전세)</button>
+  </div>
+  <label class="ctl">가용 현금 <input type="range" id="cash" min="3000" max="100000" step="1000" value="25000" /><b id="cashV"></b></label>
+  <label class="ctl" id="ltvBox">LTV <input type="range" id="ltv" min="0" max="80" step="5" value="50" /><b id="ltvV"></b></label>
+  <span class="budget" id="budgetV"></span>
+  <div class="chips" id="guChips"></div>
+</div>
+
+<main>
+  <div>
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="card" id="detail">
+    <h2>단지 상세</h2>
+    <div class="muted">지도에서 단지를 누르거나 아래 목록에서 고르세요.</div>
+  </div>
+</main>
+
+<div class="below">
+  <div class="card">
+    <h2>조건에 맞는 단지 <span class="muted" id="listCount"></span></h2>
+    <div class="scroll"><table id="list"><thead><tr>
+      <th data-k="apt">단지</th><th data-k="latest_price">최신 실거래</th><th data-k="gap_pct">괴리율</th><th data-k="jeonse_ratio">전세가율</th><th data-k="latest_date">거래일</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>16개 구·군 평당 중위가 <span class="muted" id="distWindow"></span></h2>
+    <div class="scroll"><table id="dist"><thead><tr>
+      <th>구·군</th><th>평당 중위가</th><th>직전 대비</th><th>거래량</th><th>추이</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<footer>
+  자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털). 직거래·계약 해제 거래는 제외했습니다.<br />
+  <b>괴리율</b> = (최신 실거래가 − 같은 단지·평형의 최근 90일 다른 거래 중위가) ÷ 그 중위가. 음수일수록 최근 시세보다 싸게 거래된 것입니다. 저층(1~3층) 거래는 <span class="tag">저층</span>으로 표시합니다.<br />
+  실거래는 계약 후 최대 30일 안에 신고되므로 최근 2~4주 거래는 계속 채워집니다. 예산 필터는 단순 계산(현금 ÷ (1−LTV))이며 대출 규제·DSR·세금·중개보수는 반영하지 않습니다. 투자 판단의 근거로 단독 사용하지 마세요.
+</footer>
+
+<script>
+const S = { mode: 'live', gus: new Set(), sortK: 'gap_pct', sortAsc: true, sel: null, items: [], hist: {}, dist: null };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const eok = m => m == null ? '–' : (m >= 10000 ? (m / 10000).toFixed(2).replace(/\.?0+$/, '') + '억' : m.toLocaleString() + '만');
+const pct = v => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+const bins = [
+  { max: -5, v: '--d-2', label: '−5% 이하 (크게 쌈)' },
+  { max: -2, v: '--d-1', label: '−5 ~ −2%' },
+  { max: 2, v: '--d0', label: '±2% (시세 수준)' },
+  { max: 5, v: '--d1', label: '+2 ~ +5%' },
+  { max: Infinity, v: '--d2', label: '+5% 이상 (비싸게)' },
+];
+const colorOf = g => css(bins.find(b => g <= b.max).v);
+
+const map = L.map('map', { zoomControl: true }).setView([35.17, 129.09], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let chart = null;
+
+function budget() {
+  const cash = +document.getElementById('cash').value, ltv = +document.getElementById('ltv').value / 100;
+  return { cash, ltv, cap: Math.round(cash / (1 - ltv)) };
+}
+function affordable(it, b) {
+  if (S.mode === 'live') return it.latest_price <= b.cap;
+  return it.gap_cash != null && it.gap_cash <= b.cash;
+}
+function visible() {
+  const b = budget();
+  return S.items.filter(it => S.gus.has(it.gu) && affordable(it, b));
+}
+
+function render() {
+  const b = budget();
+  document.getElementById('cashV').textContent = eok(b.cash);
+  document.getElementById('ltvV').textContent = Math.round(b.ltv * 100) + '%';
+  document.getElementById('ltvBox').style.display = S.mode === 'live' ? '' : 'none';
+  document.getElementById('budgetV').textContent = S.mode === 'live'
+    ? `→ 매수 상한 ${eok(b.cap)}` : `→ 매매−전세 차이 ${eok(b.cash)} 이하 (전세 거래 있는 단지만)`;
+
+  const vis = visible();
+  layer.clearLayers();
+  vis.forEach(it => {
+    if (it.lat == null) return;
+    const m = L.circleMarker([it.lat, it.lng], {
+      radius: 7 + Math.min(it.trades_90d, 10) * 0.5, color: css('--surface'), weight: 2,
+      fillColor: colorOf(it.gap_pct), fillOpacity: 0.92
+    }).addTo(layer);
+    m.bindTooltip(`<b>${it.apt}</b> ${it.area}㎡<br>${eok(it.latest_price)} · 괴리율 ${pct(it.gap_pct)}${it.new_trades ? ` · 신규 ${it.new_trades}건` : ''}`);
+    m.on('click', () => select(it.id));
+  });
+
+  const rows = [...vis].sort((a, b2) => {
+    const x = a[S.sortK], y = b2[S.sortK];
+    if (x == null) return 1; if (y == null) return -1;
+    return (x > y ? 1 : x < y ? -1 : 0) * (S.sortAsc ? 1 : -1);
+  });
+  document.getElementById('listCount').textContent = `${rows.length}개 / 전체 ${S.items.length}개`;
+  document.querySelector('#list tbody').innerHTML = rows.map(it => `
+    <tr class="clickable" data-id="${it.id}">
+      <td><span class="dot" style="background:${colorOf(it.gap_pct)}"></span>${it.apt} <span class="muted">${it.area}㎡ · ${it.dong}</span>${it.new_trades ? '<span class="tag new">신규</span>' : ''}${it.low_floor ? '<span class="tag">저층</span>' : ''}</td>
+      <td>${eok(it.latest_price)}</td><td>${pct(it.gap_pct)}</td>
+      <td>${it.jeonse_ratio == null ? '–' : it.jeonse_ratio + '%'}</td><td>${it.latest_date.slice(5)}</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="empty">조건에 맞는 단지가 없습니다. 현금·LTV를 올리거나 구를 더 고르세요.</td></tr>`;
+  document.querySelectorAll('#list tbody tr[data-id]').forEach(tr => tr.onclick = () => select(tr.dataset.id, true));
+}
+
+function select(id, pan) {
+  const it = S.items.find(x => x.id === id); if (!it) return;
+  S.sel = id;
+  if (pan && it.lat != null) map.setView([it.lat, it.lng], 15);
+  const h = S.hist[id] || [];
+  const gapTrend = h.length >= 2 ? `${pct(h[0].gap)} → ${pct(h[h.length - 1].gap)} (${h.length}회 수집)` : '첫 수집';
+  document.getElementById('detail').innerHTML = `
+    <h2>${it.apt} <span class="muted">${it.gu} ${it.dong} · 전용 ${it.area}㎡${it.build_year ? ' · ' + it.build_year + '년' : ''}</span></h2>
+    <div class="kv">
+      <span>최신 실거래</span><span><b>${eok(it.latest_price)}</b> (${it.latest_date}, ${it.latest_floor}층)${it.low_floor ? '<span class="tag">저층</span>' : ''}</span>
+      <span>최근 90일 중위</span><span>${eok(it.base_price)} <span class="muted">(최신 건 제외 ${it.trades_90d - 1}건)</span></span>
+      <span>괴리율</span><span><b>${pct(it.gap_pct)}</b></span>
+      <span>전세 중위</span><span>${it.jeonse_median ? `${eok(it.jeonse_median)} · 전세가율 ${it.jeonse_ratio}% (${it.jeonse_count}건)` : '최근 90일 전세 거래 없음'}</span>
+      <span>갭(매매−전세)</span><span>${it.gap_cash == null ? '–' : eok(it.gap_cash)}</span>
+      <span>괴리율 변화</span><span>${gapTrend}</span>
+      ${it.new_trades ? `<span>신규 공개</span><span>직전 수집 이후 ${it.new_trades}건</span>` : ''}
+      ${it.geo === 'dong' ? '<span>위치</span><span class="muted">정확한 주소를 못 찾아 동 중심 근처에 표시</span>' : ''}
+    </div>
+    <div style="position:relative;height:250px"><canvas id="chart" aria-label="거래 추이 차트"></canvas></div>`;
+  drawChart(it);
+}
+
+function drawChart(it) {
+  if (chart) chart.destroy();
+  const day = s => new Date(s + 'T00:00:00').getTime();
+  const pts = it.trades.map(t => ({ x: day(t.d), y: t.p, f: t.f }));
+  const xs = pts.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const recentFrom = day(S.meta.recent_from);
+  const ds = [
+    { type: 'scatter', label: '매매 실거래', data: pts, backgroundColor: css('--accent'), borderColor: css('--surface'), borderWidth: 2, pointRadius: 5, pointHoverRadius: 7 },
+    { type: 'line', label: '최근 90일 중위(비교 기준)', data: [{ x: Math.max(recentFrom, x0), y: it.base_price }, { x: x1, y: it.base_price }], borderColor: css('--text2'), borderDash: [5, 4], borderWidth: 2, pointRadius: 0 },
+  ];
+  if (it.jeonse_median) ds.push({ type: 'line', label: '전세 중위', data: [{ x: Math.max(recentFrom, x0), y: it.jeonse_median }, { x: x1, y: it.jeonse_median }], borderColor: css('--d1'), borderWidth: 2, pointRadius: 0 });
+  const fmtD = v => { const d = new Date(v); return `${String(d.getFullYear()).slice(2)}.${d.getMonth() + 1}.${d.getDate()}`; };
+  chart = new Chart(document.getElementById('chart'), {
+    data: { datasets: ds },
+    options: {
+      animation: false, maintainAspectRatio: false,
+      scales: {
+        x: { type: 'linear', ticks: { callback: fmtD, maxTicksLimit: 6, color: css('--text2') }, grid: { color: css('--line') } },
+        y: { ticks: { callback: v => eok(v), color: css('--text2') }, grid: { color: css('--line') } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { color: css('--text'), boxWidth: 12, usePointStyle: true } },
+        tooltip: { callbacks: { label: c => c.raw.f != null ? `${fmtD(c.raw.x)} · ${eok(c.raw.y)} · ${c.raw.f}층` : `${c.dataset.label} ${eok(c.raw.y)}` } }
+      }
+    }
+  });
+}
+
+function renderDistricts() {
+  const d = S.dist; if (!d) return;
+  document.getElementById('distWindow').textContent = `최근 90일(${d.recent_from}~) vs 직전 90일`;
+  const rows = [...d.rows].sort((a, b) => (b.change_pct ?? -999) - (a.change_pct ?? -999));
+  document.querySelector('#dist tbody').innerHTML = rows.map(r => {
+    const h = (S.distHist[r.gu] || []).map(x => x.ppy).filter(v => v);
+    return `<tr><td>${r.gu}${r.target ? ' <span class="tag">핵심</span>' : ''}</td>
+      <td>${r.recent_ppy ? r.recent_ppy.toLocaleString() + '만' : '–'}</td>
+      <td>${pct(r.change_pct)}</td><td>${r.recent_count}건</td><td>${spark(h)}</td></tr>`;
+  }).join('');
+}
+function spark(v) {
+  if (v.length < 2) return '<span class="muted">수집 중</span>';
+  const w = 70, h = 18, mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1;
+  const p = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (y - mn) / r * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${css('--accent')}" stroke-width="2"/></svg>`;
+}
+
+function controls() {
+  document.getElementById('mLive').onclick = () => { S.mode = 'live'; mode(); };
+  document.getElementById('mGap').onclick = () => { S.mode = 'gap'; mode(); };
+  function mode() {
+    document.getElementById('mLive').classList.toggle('on', S.mode === 'live');
+    document.getElementById('mGap').classList.toggle('on', S.mode === 'gap');
+    render();
+  }
+  ['cash', 'ltv'].forEach(id => document.getElementById(id).oninput = render);
+  document.querySelectorAll('#list th').forEach(th => th.onclick = () => {
+    const k = th.dataset.k; S.sortAsc = S.sortK === k ? !S.sortAsc : true; S.sortK = k; render();
+  });
+  const chips = document.getElementById('guChips');
+  (S.meta.target_gu || []).forEach(g => {
+    S.gus.add(g);
+    const b = document.createElement('button'); b.className = 'chip on'; b.textContent = g;
+    b.onclick = () => { S.gus.has(g) ? S.gus.delete(g) : S.gus.add(g); b.classList.toggle('on'); render(); };
+    chips.appendChild(b);
+  });
+  document.getElementById('legend').innerHTML = '괴리율 ' + bins.map(b => `<span><i style="background:${css(b.v)}"></i>${b.label}</span>`).join('') + '<span>· 원이 클수록 거래 많음</span>';
+}
+
+async function init() {
+  const get = async p => { const r = await fetch(p, { cache: 'no-store' }); if (!r.ok) throw new Error(p); return r.json(); };
+  try {
+    const [latest, hist, dist] = await Promise.all([get('data/latest.json'), get('data/history.json'), get('data/districts.json')]);
+    S.meta = latest; S.items = latest.items || []; S.hist = hist.complexes || {}; S.distHist = hist.districts || {}; S.dist = dist;
+    const st = await get('data/status.json').catch(() => null);
+    document.getElementById('stamp').textContent = `최근 수집 ${latest.updated_at} · 핵심 5개 구 활발 단지·평형 ${S.items.length}개 (최근 90일 ${latest.active_min_trades}건 이상 거래)`;
+    if (latest.test_data) document.getElementById('banner').innerHTML = '<div class="warn">지금 보이는 숫자는 <b>테스트용 가짜 데이터</b>입니다. 첫 실제 수집이 끝나면 자동으로 바뀝니다.</div>';
+    else if (st && !st.ok) document.getElementById('banner').innerHTML = `<div class="warn">최근 수집이 실패해 이전 데이터를 보여주고 있습니다. (${st.updated_at})</div>`;
+    controls(); render(); renderDistricts();
+    if (S.items.length) select([...visible()][0]?.id || S.items[0].id);
+  } catch (e) {
+    document.getElementById('stamp').textContent = '';
+    document.getElementById('banner').innerHTML = '<div class="warn">아직 수집된 데이터가 없습니다. GitHub Actions의 첫 수집이 끝나면 여기에 표시됩니다.</div>';
+  }
+}
+init();
+</script>
+</body>
+</html>
