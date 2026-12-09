@@ -232,7 +232,7 @@ function drawChart(it) {
     options: {
       animation: false, maintainAspectRatio: false,
       scales: {
-        x: { type: 'linear', ticks: { callback: fmtD, maxTicksLimit: 6, color: css('--text2') }, grid: { color: css('--line') } },
+        x: { type: 'linear', min: x0 - 3 * 864e5, max: x1 + 3 * 864e5, ticks: { callback: fmtD, maxTicksLimit: 6, color: css('--text2') }, grid: { color: css('--line') } },
         y: { ticks: { callback: v => eok(v), color: css('--text2') }, grid: { color: css('--line') } }
       },
       plugins: {
