@@ -243,7 +243,7 @@ def complex_key(r) -> str:
 
 
 # ---------------------------------------------------------------- 좌표
-GEO_VERSION = 2   # 좌표 판정 규칙이 바뀌면 올려서 캐시를 다시 계산
+GEO_VERSION = 3   # 좌표 판정 규칙이 바뀌면 올려서 캐시를 다시 계산
 # Nominatim 결과 중 단지 위치가 아니라 '지역 중심점'인 유형
 APPROX_TYPES = {"suburb", "quarter", "neighbourhood", "city_district", "borough", "city", "town",
                 "village", "hamlet", "county", "state", "province", "postcode", "road", "country", "region"}
@@ -307,11 +307,25 @@ def resolve_coords(complexes: dict):
         return cache
 
     kakao = os.environ.get("KAKAO_REST_KEY", "").strip()
+    if kakao:
+        # 키·권한 점검: 부산시청 주소로 한 번 호출해 보고, 실패하면 이유를 남기고 OSM으로 대체
+        try:
+            r = session.get("https://dapi.kakao.com/v2/local/search/address.json",
+                            params={"query": "부산광역시 연제구 중앙대로 1001"},
+                            headers={"Authorization": f"KakaoAK {kakao}"}, timeout=15)
+            if r.ok:
+                print(f"[정보] 카카오 API 정상 (결과 {len(r.json().get('documents', []))}건)")
+            else:
+                print(f"[경고] 카카오 API 실패 HTTP {r.status_code}: {r.text[:300]} → OpenStreetMap으로 대체")
+                kakao = ""
+        except requests.RequestException as e:
+            print(f"[경고] 카카오 API 연결 실패: {e} → OpenStreetMap으로 대체")
+            kakao = ""
     src = "kakao" if kakao else "osm"
     looked = exact = 0
     for ck, info in complexes.items():
         c = cache.get(ck)
-        if c and c.get("v") == GEO_VERSION and (c["level"] == "exact" or c.get("src") == src):
+        if c and (c["level"] == "exact" or (c.get("v") == GEO_VERSION and c.get("src") == src)):
             continue  # 이미 정확하거나, 같은 방법으로 이미 시도함
         if looked >= GEOCODE_MAX_NEW:
             break
