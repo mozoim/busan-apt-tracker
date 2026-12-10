@@ -1135,7 +1135,7 @@
    "jeonse_count": 10,
    "jeonse_ratio": 51.2,
    "gap_cash": 34150,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-19",
@@ -1617,7 +1617,7 @@
    "jeonse_count": 0,
    "jeonse_ratio": null,
    "gap_cash": null,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-20",
@@ -6320,7 +6320,7 @@
    "jeonse_count": 1,
    "jeonse_ratio": 96.0,
    "gap_cash": 500,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-07-10",
@@ -6664,7 +6664,7 @@
    "jeonse_count": 1,
    "jeonse_ratio": 63.3,
    "gap_cash": 20250,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-23",
@@ -6913,7 +6913,7 @@
    "jeonse_count": 3,
    "jeonse_ratio": 56.5,
    "gap_cash": 17700,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-30",
@@ -7098,9 +7098,9 @@
      "f": 2
     }
    ],
-   "lat": 35.18569638330192,
-   "lng": 129.12817099034436,
-   "geo": "dong"
+   "lat": 35.1911092,
+   "lng": 129.1212419,
+   "geo": "exact"
   },
   {
    "id": "연제구|거제동|레이카운티(3단지)|1536|85",
@@ -8129,7 +8129,7 @@
    "jeonse_count": 2,
    "jeonse_ratio": 71.8,
    "gap_cash": 14500,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-07-02",
@@ -11111,7 +11111,7 @@
    "jeonse_count": 3,
    "jeonse_ratio": 67.8,
    "gap_cash": 18500,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-20",
@@ -11469,7 +11469,7 @@
    "jeonse_count": 0,
    "jeonse_ratio": null,
    "gap_cash": null,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-07-08",
@@ -12617,7 +12617,7 @@
    "jeonse_count": 13,
    "jeonse_ratio": 73.3,
    "gap_cash": 8000,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-27",
@@ -14993,7 +14993,7 @@
    "jeonse_count": 3,
    "jeonse_ratio": 66.2,
    "gap_cash": 19900,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-07-22",
@@ -15851,7 +15851,7 @@
    "jeonse_count": 10,
    "jeonse_ratio": 59.5,
    "gap_cash": 30600,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-18",
@@ -18254,7 +18254,7 @@
    "jeonse_count": 3,
    "jeonse_ratio": 50.0,
    "gap_cash": 44000,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-06-30",
@@ -18411,7 +18411,7 @@
    "jeonse_count": 4,
    "jeonse_ratio": 51.3,
    "gap_cash": 23750,
-   "new_trades": 1,
+   "new_trades": 0,
    "trades": [
     {
      "d": "2026-07-06",
@@ -20100,9 +20100,9 @@
      "f": 9
     }
    ],
-   "lat": 35.19711296007839,
-   "lng": 129.06717951333582,
-   "geo": "dong"
+   "lat": 35.1978209,
+   "lng": 129.0521979,
+   "geo": "exact"
   },
   {
    "id": "해운대구|좌동|벽산1|1321|60",
