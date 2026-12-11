@@ -1,7 +1,7 @@
 {
- "updated_at": "2026-12-10",
- "recent_from": "2026-09-12",
- "prev_from": "2026-06-14",
+ "updated_at": "2026-12-11",
+ "recent_from": "2026-09-13",
+ "prev_from": "2026-06-15",
  "target_gu": [
   "해운대구",
   "수영구",
@@ -15,162 +15,162 @@
   {
    "gu": "중구",
    "target": false,
-   "recent_ppy": 954,
-   "prev_ppy": 1026,
-   "change_pct": -7.02,
-   "recent_median_price": 17800,
-   "recent_count": 23,
-   "prev_count": 27
+   "recent_ppy": 964,
+   "prev_ppy": 1002,
+   "change_pct": -3.79,
+   "recent_median_price": 18100,
+   "recent_count": 22,
+   "prev_count": 28
   },
   {
    "gu": "서구",
    "target": false,
-   "recent_ppy": 1809,
-   "prev_ppy": 1664,
-   "change_pct": 8.72,
-   "recent_median_price": 36500,
-   "recent_count": 119,
-   "prev_count": 154
+   "recent_ppy": 1779,
+   "prev_ppy": 1665,
+   "change_pct": 6.86,
+   "recent_median_price": 34750,
+   "recent_count": 120,
+   "prev_count": 153
   },
   {
    "gu": "동구",
    "target": false,
-   "recent_ppy": 1711,
-   "prev_ppy": 1867,
-   "change_pct": -8.36,
-   "recent_median_price": 40900,
-   "recent_count": 112,
-   "prev_count": 111
+   "recent_ppy": 1661,
+   "prev_ppy": 1897,
+   "change_pct": -12.42,
+   "recent_median_price": 40750,
+   "recent_count": 110,
+   "prev_count": 113
   },
   {
    "gu": "영도구",
    "target": false,
-   "recent_ppy": 911,
-   "prev_ppy": 870,
-   "change_pct": 4.81,
-   "recent_median_price": 19300,
-   "recent_count": 95,
-   "prev_count": 108
+   "recent_ppy": 902,
+   "prev_ppy": 875,
+   "change_pct": 3.1,
+   "recent_median_price": 18800,
+   "recent_count": 91,
+   "prev_count": 112
   },
   {
    "gu": "부산진구",
    "target": true,
-   "recent_ppy": 1574,
-   "prev_ppy": 1599,
-   "change_pct": -1.54,
-   "recent_median_price": 34100,
-   "recent_count": 786,
-   "prev_count": 838
+   "recent_ppy": 1569,
+   "prev_ppy": 1601,
+   "change_pct": -1.99,
+   "recent_median_price": 33850,
+   "recent_count": 776,
+   "prev_count": 845
   },
   {
    "gu": "동래구",
    "target": true,
    "recent_ppy": 2023,
-   "prev_ppy": 2043,
-   "change_pct": -0.94,
+   "prev_ppy": 2042,
+   "change_pct": -0.9,
    "recent_median_price": 49000,
-   "recent_count": 534,
-   "prev_count": 538
+   "recent_count": 526,
+   "prev_count": 544
   },
   {
    "gu": "남구",
    "target": false,
    "recent_ppy": 1983,
-   "prev_ppy": 1988,
-   "change_pct": -0.23,
-   "recent_median_price": 48500,
-   "recent_count": 561,
-   "prev_count": 584
+   "prev_ppy": 1993,
+   "change_pct": -0.46,
+   "recent_median_price": 48250,
+   "recent_count": 552,
+   "prev_count": 594
   },
   {
    "gu": "북구",
    "target": false,
-   "recent_ppy": 1269,
-   "prev_ppy": 1350,
-   "change_pct": -6.02,
-   "recent_median_price": 27800,
-   "recent_count": 615,
-   "prev_count": 677
+   "recent_ppy": 1271,
+   "prev_ppy": 1342,
+   "change_pct": -5.31,
+   "recent_median_price": 27950,
+   "recent_count": 618,
+   "prev_count": 686
   },
   {
    "gu": "해운대구",
    "target": true,
    "recent_ppy": 2024,
-   "prev_ppy": 2026,
-   "change_pct": -0.11,
-   "recent_median_price": 43500,
-   "recent_count": 757,
-   "prev_count": 843
+   "prev_ppy": 2039,
+   "change_pct": -0.74,
+   "recent_median_price": 43200,
+   "recent_count": 756,
+   "prev_count": 851
   },
   {
    "gu": "사하구",
    "target": false,
-   "recent_ppy": 935,
-   "prev_ppy": 906,
-   "change_pct": 3.18,
-   "recent_median_price": 22250,
-   "recent_count": 421,
-   "prev_count": 448
+   "recent_ppy": 953,
+   "prev_ppy": 914,
+   "change_pct": 4.26,
+   "recent_median_price": 22300,
+   "recent_count": 415,
+   "prev_count": 455
   },
   {
    "gu": "금정구",
    "target": false,
-   "recent_ppy": 1459,
-   "prev_ppy": 1547,
-   "change_pct": -5.65,
-   "recent_median_price": 37000,
-   "recent_count": 361,
-   "prev_count": 296
+   "recent_ppy": 1448,
+   "prev_ppy": 1526,
+   "change_pct": -5.08,
+   "recent_median_price": 36300,
+   "recent_count": 355,
+   "prev_count": 299
   },
   {
    "gu": "강서구",
    "target": false,
-   "recent_ppy": 1615,
-   "prev_ppy": 1601,
-   "change_pct": 0.89,
+   "recent_ppy": 1612,
+   "prev_ppy": 1605,
+   "change_pct": 0.44,
    "recent_median_price": 36000,
-   "recent_count": 278,
-   "prev_count": 341
+   "recent_count": 270,
+   "prev_count": 350
   },
   {
    "gu": "연제구",
    "target": true,
-   "recent_ppy": 2038,
-   "prev_ppy": 2121,
-   "change_pct": -3.93,
-   "recent_median_price": 50000,
-   "recent_count": 493,
-   "prev_count": 496
+   "recent_ppy": 2026,
+   "prev_ppy": 2130,
+   "change_pct": -4.87,
+   "recent_median_price": 49950,
+   "recent_count": 486,
+   "prev_count": 500
   },
   {
    "gu": "수영구",
    "target": true,
-   "recent_ppy": 2704,
-   "prev_ppy": 2780,
-   "change_pct": -2.75,
+   "recent_ppy": 2699,
+   "prev_ppy": 2822,
+   "change_pct": -4.35,
    "recent_median_price": 65000,
    "recent_count": 281,
-   "prev_count": 332
+   "prev_count": 333
   },
   {
    "gu": "사상구",
    "target": false,
-   "recent_ppy": 883,
+   "recent_ppy": 882,
    "prev_ppy": 932,
-   "change_pct": -5.18,
+   "change_pct": -5.28,
    "recent_median_price": 18500,
-   "recent_count": 259,
+   "recent_count": 261,
    "prev_count": 294
   },
   {
    "gu": "기장군",
    "target": false,
-   "recent_ppy": 1176,
-   "prev_ppy": 1227,
-   "change_pct": -4.19,
+   "recent_ppy": 1178,
+   "prev_ppy": 1223,
+   "change_pct": -3.63,
    "recent_median_price": 27500,
-   "recent_count": 345,
-   "prev_count": 337
+   "recent_count": 339,
+   "prev_count": 343
   }
  ]
 }
