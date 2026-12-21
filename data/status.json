@@ -1,7 +1,7 @@
 {
- "updated_at": "2026-12-18T09:43:14+09:00",
+ "updated_at": "2026-12-21T09:28:16+09:00",
  "ok": true,
  "trade_endpoint": "getRTMSDataSvcAptTrade",
- "active_complexes": 303,
+ "active_complexes": 302,
  "errors": []
 }
